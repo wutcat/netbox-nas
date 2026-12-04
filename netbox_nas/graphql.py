@@ -2,32 +2,41 @@ from typing import Annotated, List, Union
 
 import strawberry
 import strawberry_django
+from strawberry_django import StrFilterLookup
 
 from netbox.graphql.scalars import BigInt
 from netbox.graphql.types import BaseObjectType, NetBoxObjectType, OrganizationalObjectType
-from netbox.graphql.filter_mixins import autotype_decorator, BaseFilterMixin
+from netbox.graphql.filters import NetBoxModelFilter
 
 from . import filtersets, models
 
-@strawberry_django.filter(models.NASCluster, lookups=True)
-@autotype_decorator(filtersets.NASClusterFilterSet)
-class NASClusterFilter(BaseFilterMixin):
-    pass
+@strawberry_django.filter_type(models.NASCluster, lookups=True)
+class NASClusterFilter(NetBoxModelFilter):
+    name: StrFilterLookup | None = strawberry_django.filter_field()
+    devices: Annotated['DeviceFilter', strawberry.lazy('dcim.graphql.filters')] | None = (
+        strawberry_django.filter_field()
+    )
+    tenant: Annotated['TenantFilter', strawberry.lazy('tenancy.graphql.filters')] | None = (
+        strawberry_django.filter_field()
+    )
 
-@strawberry_django.filter(models.NASVolume, lookups=True)
-@autotype_decorator(filtersets.NASVolumeFilterSet)
-class NASVolumeFilter(BaseFilterMixin):
-    pass
+@strawberry_django.filter_type(models.NASVolume, lookups=True)
+class NASVolumeFilter(NetBoxModelFilter):
+    tenant: Annotated['TenantFilter', strawberry.lazy('tenancy.graphql.filters')] | None = (
+        strawberry_django.filter_field()
+    )
 
-@strawberry_django.filter(models.NASShare, lookups=True)
-@autotype_decorator(filtersets.NASShareFilterSet)
-class NASShareFilter(BaseFilterMixin):
-    pass
+@strawberry_django.filter_type(models.NASShare, lookups=True)
+class NASShareFilter(NetBoxModelFilter):
+    tenant: Annotated['TenantFilter', strawberry.lazy('tenancy.graphql.filters')] | None = (
+        strawberry_django.filter_field()
+    )
 
-@strawberry_django.filter(models.NASMount, lookups=True)
-@autotype_decorator(filtersets.NASMountFilterSet)
-class NASMountFilter(BaseFilterMixin):
-    pass
+@strawberry_django.filter_type(models.NASMount, lookups=True)
+class NASMountFilter(NetBoxModelFilter):
+    tenant: Annotated['TenantFilter', strawberry.lazy('tenancy.graphql.filters')] | None = (
+        strawberry_django.filter_field()
+    )
 
 @strawberry_django.type(
     models.NASCluster,
