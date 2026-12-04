@@ -1,5 +1,5 @@
 from django.urls import path
-from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
+from netbox.views.generic import ObjectChangeLogView, ObjectJournalView, ObjectContactsView
 from . import models, views
 
 urlpatterns = (
@@ -15,7 +15,9 @@ urlpatterns = (
     path('nascluster/<int:pk>/journal/', ObjectJournalView.as_view(), name='nascluster_journal', kwargs={
         'model': models.NASCluster
     }),
-    path('nascluster/<int:pk>/contacts/', views.NASClusterContactsView.as_view(), name='nascluster_contacts'),
+    path('nascluster/<int:pk>/contacts/', ObjectContactsView.as_view(), name='nascluster_contacts', kwargs={
+        'model': models.NASCluster
+    }),
 
     # NAS Volumes
     path('nasvolume/', views.NASVolumeListView.as_view(), name='nasvolume_list'),
@@ -29,7 +31,9 @@ urlpatterns = (
     path('nasvolume/<int:pk>/journal/', ObjectJournalView.as_view(), name='nasvolume_journal', kwargs={
         'model': models.NASVolume
     }),
-    path('nasvolume/<int:pk>/contacts/', views.NASVolumeContactsView.as_view(), name='nasvolume_contacts'),
+    path('nasvolume/<int:pk>/contacts/', ObjectContactsView.as_view(), name='nasvolume_contacts', kwargs={
+        'model': models.NASVolume
+    }),
 
     # NAS Shares
     path('nasshare/', views.NASShareListView.as_view(), name='nasshare_list'),
@@ -43,7 +47,9 @@ urlpatterns = (
     path('nasshare/<int:pk>/journal/', ObjectJournalView.as_view(), name='nasshare_journal', kwargs={
         'model': models.NASShare
     }),
-    path('nasshare/<int:pk>/contacts/', views.NASShareContactsView.as_view(), name='nasshare_contacts'),
+    path('nasshare/<int:pk>/contacts/', ObjectContactsView.as_view(), name='nasshare_contacts', kwargs={
+        'model': models.NASShare
+    }),
 
     # NAS Mounts
     path('nasmount/', views.NASMountListView.as_view(), name='nasmount_list'),
@@ -57,5 +63,7 @@ urlpatterns = (
     path('nasmount/<int:pk>/journal/', ObjectJournalView.as_view(), name='nasmount_journal', kwargs={
         'model': models.NASMount
     }),
-    path('nasmount/<int:pk>/contacts/', views.NASMountContactsView.as_view(), name='nasmount_contacts'),
+    path('nasmount/<int:pk>/contacts/', ObjectContactsView.as_view(), name='nasmount_contacts', kwargs={
+        'model': models.NASMount
+    }),
 )
