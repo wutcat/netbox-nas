@@ -33,21 +33,25 @@ menu_items=(
     PluginMenuItem(
         link='plugins:netbox_nas:nascluster_list',
         link_text='NAS Clusters',
-        buttons=nascluster_buttons
+        buttons=nascluster_buttons,
+        auth_required=True
     ),
     PluginMenuItem(
         link='plugins:netbox_nas:nasvolume_list',
         link_text='NAS Volumes',
-        buttons=nasvolume_buttons
+        buttons=nasvolume_buttons,
+        auth_required=True
     ),
     PluginMenuItem(
         link='plugins:netbox_nas:nasshare_list',
         link_text='NAS Shares',
-        buttons=nasshare_buttons
+        buttons=nasshare_buttons,
+        auth_required=True
     ),
     PluginMenuItem(
         link='plugins:netbox_nas:nasmount_list',
         link_text='NAS Mounts',
-        buttons=nasmount_buttons
+        buttons=nasmount_buttons,
+        auth_required=True
     )
 )
