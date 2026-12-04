@@ -58,6 +58,9 @@ class NASVolumeFilterForm(NetBoxModelFilterSetForm):
     group = forms.CharField(
         required=False
     )
+    local_directory = forms.CharField(
+        required=False
+    )
     security_style = forms.MultipleChoiceField(
         choices=NASVolumeSecurityStyleChoices,
         required=False
@@ -133,6 +136,9 @@ class NASMountFilterForm(NetBoxModelFilterSetForm):
     model = NASMount
     nas_share = DynamicModelMultipleChoiceField(
         queryset=NASShare.objects.all(),
+        required=False
+    )
+    local_directory = forms.CharField(
         required=False
     )
     devices = DynamicModelMultipleChoiceField(

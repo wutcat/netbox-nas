@@ -1,9 +1,9 @@
 from rest_framework import serializers
 from ipam.api.field_serializers import IPAddressField
 from tenancy.api.serializers import TenantSerializer
-from ipam.api.serializers import NestedPrefixSerializer, NestedIPAddressSerializer
-from dcim.api.serializers import NestedDeviceSerializer
-from virtualization.api.serializers import NestedVirtualMachineSerializer
+from ipam.api.serializers import PrefixSerializer, IPAddressSerializer
+from dcim.api.serializers import DeviceSerializer
+from virtualization.api.serializers import VirtualMachineSerializer
 from ipam.models import Prefix, IPAddress
 from dcim.models import Device
 from virtualization.models import VirtualMachine
@@ -25,11 +25,11 @@ class NestedNASClusterSerializer(WritableNestedSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name='plugins-api:netbox_nas-api:nascluster-detail'
     )
-    access_ips = SerializedPKRelatedField(
-        queryset=IPAddress.objects.all(),
-        serializer=NestedNASIPDNSSerializer,
+    access_ips = IPAddressSerializer(
+        nested=True,
         required=False,
-        many=True
+        many=True,
+        read_only=True
     )
 
     class Meta:
@@ -49,11 +49,11 @@ class NestedNASShareSerializer(WritableNestedSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name='plugins-api:netbox_nas-api:nasshare-detail'
     )
-    access_prefixes = SerializedPKRelatedField(
-        queryset=Prefix.objects.all(),
-        serializer=NestedPrefixSerializer,
+    access_prefixes = PrefixSerializer(
+        nested=True,
         required=False,
-        many=True
+        many=True,
+        read_only=True
     )
     access_ips = SerializedPKRelatedField(
         queryset=IPAddress.objects.all(),
@@ -79,10 +79,11 @@ class NASClusterSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name='plugins-api:netbox_nas-api:nascluster-detail'
     )
-    devices = SerializedPKRelatedField(
-        queryset=Device.objects.all(),
-        serializer=NestedDeviceSerializer,
+    devices = DeviceSerializer(
+        nested=True,
         required=False,
+        allow_null=True,
+        read_only=True,
         many=True
     )
     access_ips = SerializedPKRelatedField(
@@ -95,7 +96,8 @@ class NASClusterSerializer(NetBoxModelSerializer):
         nested=True,
         required=False,
         allow_null=True,
-        default=None
+        default=None,
+        read_only=True
     )
 
     class Meta:
@@ -112,8 +114,14 @@ class NASVolumeSerializer(NetBoxModelSerializer):
         allow_null=True,
         default=None
     )
-    nas_cluster = NestedNASClusterSerializer(required=True, allow_null=False)
-    shares = NestedNASShareSerializer(many=True, read_only=True)
+    nas_cluster = NestedNASClusterSerializer(
+        required=True,
+        allow_null=False
+    )
+    shares = NestedNASShareSerializer(
+        many=True,
+        read_only=True
+    )
 
     class Meta:
         model = NASVolume
@@ -130,11 +138,11 @@ class NASShareSerializer(NetBoxModelSerializer):
         default=None
     )
     nas_volume = NestedNASVolumeSerializer(required=True, allow_null=False)
-    access_prefixes = SerializedPKRelatedField(
-        queryset=Prefix.objects.all(),
-        serializer=NestedPrefixSerializer,
+    access_prefixes = PrefixSerializer(
+        nested=True,
         required=False,
-        many=True
+        many=True,
+        read_only=True
     )
     access_ips = SerializedPKRelatedField(
         queryset=IPAddress.objects.all(),
@@ -151,17 +159,22 @@ class NASMountSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name='plugins-api:netbox_nas-api:nasmount-detail'
     )
-    nas_share = NestedNASShareSerializer(required=True, allow_null=False)
-    devices = SerializedPKRelatedField(
-        queryset=Device.objects.all(),
-        serializer=NestedDeviceSerializer,
+    nas_share = NestedNASShareSerializer(
+        required=True,
+        allow_null=False
+    )
+    devices = DeviceSerializer(
+        nested=True,
         required=False,
+        allow_null=True,
+        read_only=True,
         many=True
     )
-    virtual_machines = SerializedPKRelatedField(
-        queryset=VirtualMachine.objects.all(),
-        serializer=NestedVirtualMachineSerializer,
+    virtual_machines = VirtualMachineSerializer(
+        nested=True,
         required=False,
+        allow_null=True,
+        read_only=True,
         many=True
     )
     tenant = TenantSerializer(
